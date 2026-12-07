@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <title>オリジナルクイズ</title>
+</head>
+
+<body>
+  <h1>オリジナルクイズ</h1>
+  <p>自分だけのクイズアプリを作ろう！</p>
+
+  <button onclick="startQuiz()">挑戦する</button>
+
+<h2 id="question"></h2>
+
+<div id="choices"></div>
+
+<p id="result"></p>
+
+<p id="score"></p>
+  
+  <script>
+  
+  const questions = [
+    {
+      question: "日本の首都はどこでしょう？",
+      choices: ["大阪", "東京", "名古屋"],
+      answer: "東京"
+    },
+    {
+      question: "日本で一番高い山は？",
+      choices: ["北岳", "富士山", "奥穂高岳"],
+      answer: "富士山"
+    }
+  ];
+
+  let currentQuestion = 0;
+
+  let score = 0;
+
+  let answered = false;
+
+  function startQuiz() {
+    currentQuestion = 0;
+    score = 0;
+    document.getElementById("score").textContent = "";
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const quiz = questions[currentQuestion];
+
+    answered = false;
+
+    document.getElementById("question").textContent =
+      quiz.question;
+
+
+    document.getElementById("result").textContent = "";
+
+    let buttons = "";
+
+    for (let i = 0; i < quiz.choices.length; i++) {
+      buttons +=
+        "<button onclick='checkAnswer(\"" +
+        quiz.choices[i] +
+        "\")'>" +
+        quiz.choices[i] +
+        "</button>";
+    }
+
+    document.getElementById("choices").innerHTML = buttons;
+  }
+
+  function checkAnswer(answer) {
+    if (answered) return;
+
+    answered = true;
+
+    if (answer === questions[currentQuestion].answer) {
+      document.getElementById("result").textContent = "正解！";
+
+      score++;
+
+      document.getElementById("score").textContent = score + "問正解！";
+
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        setTimeout(showQuestion, 1000);
+      } else {
+        document.getElementById("question").textContent = "クイズ終了！";
+        document.getElementById("result").textContent =
+          questions.length + "問中" + score + "問正解！";
+        document.getElementById("score").textContent = "おつかれさま！！";
+        document.getElementById("choices").innerHTML = "";
+      }
+
+    } else {
+      document.getElementById("result").textContent = "不正解！";
+
+      currentQuestion++;
+
+      if (currentQuestion < questions.length) {
+        setTimeout(showQuestion, 1000);
+      } else {
+        document.getElementById("question").textContent = "クイズ終了！";
+        document.getElementById("result").textContent =
+          questions.length + "問中" + score + "問正解！";
+        document.getElementById("score").textContent = "おつかれさま！！";
+        document.getElementById("choices").innerHTML = "";
+    }
+  }
+}
+
+ </script>
+
+</body>
+</html>
