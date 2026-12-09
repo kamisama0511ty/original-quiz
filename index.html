@@ -48,7 +48,7 @@
       margin: 20px auto;
     }
 
-    .mascot-massage {
+    .mascot-message {
       display: inline-block;
       background-color: #F5EBD0;
       color: #203D32;
@@ -69,7 +69,7 @@
 
     <img src="guild.png" class="guild-image" alt="冒険者ギルド">
 
-    <div id="mascotMessage" class="mascot-massage">
+    <div id="mascotMessage" class="mascot-message">
       やあ！僕と一緒に冒険に出発しよう！
     </div>
 
@@ -108,7 +108,7 @@
   let level = Number(localStorage.getItem("level")) || 1;
 
   function setMascotMessage(message) {
-    document.getElementById("mascotMessage").textContent = massage;
+    document.getElementById("mascotMessage").textContent = message;
   }
 
 
@@ -308,7 +308,7 @@
 
     } else {
       document.getElementById("result").textContent = "不正解！";
-      setMasterMessage("ドンマイ！次の問題で取り返そう！");
+      setMascotMessage("ドンマイ！次の問題で取り返そう！");
 
       currentQuestion++;
 
