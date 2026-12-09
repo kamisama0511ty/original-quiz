@@ -2,37 +2,206 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <title>オリジナルクイズ</title>
+  <title>マーケティングクイズ</title>
+
+  <style>
+    body {
+      background-color: #203D32;
+      color: #F5EBD0;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 30px:
+    }
+
+    h1 {
+      color: #E6CB83;
+      font-size: 36px;
+    }
+
+    button {
+      background-color:#A77B45;
+      color: white;
+      border: 2px solid #D6B96F;
+      border-radius: 12px;
+      padding: 12px 24px;
+      margin: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #C19458;
+    }
+
+    input {
+      padding: 12px;
+      border-radius: 8px;
+      border: 2px solid #D68B96F;
+    }
+  </style>
 </head>
 
 <body>
-  <h1>オリジナルクイズ</h1>
-  <p>自分だけのクイズアプリを作ろう！</p>
+  <h1>マーケティングクイズ</h1>
+  <p>クイズアプリ！</p>
 
   <button onclick="startQuiz()">挑戦する</button>
+
+  <button onclick="startWrittenQuiz()">記述式に挑戦する</button>
+
+  <button onclick="startReviewQuiz()">間違えた問題を復習する</button>
 
 <h2 id="question"></h2>
 
 <div id="choices"></div>
 
+<input id="textAnswer" type="text" placeholder="答えを入力">
+
+<button id="answerButton" onclick="checkTextAnswer()">回答する</button>
+
 <p id="result"></p>
 
 <p id="score"></p>
+
+<p id="status">Lv.1 / EXP : 0</p>
   
   <script>
-  
-  const questions = [
-    {
-      question: "日本の首都はどこでしょう？",
-      choices: ["大阪", "東京", "名古屋"],
-      answer: "東京"
-    },
-    {
-      question: "日本で一番高い山は？",
-      choices: ["北岳", "富士山", "奥穂高岳"],
-      answer: "富士山"
+
+  let currentWrittenQuestion = 0;
+
+  let writtenScore = 0;
+
+  let wrongWrittenQuestions = [];
+
+  let exp = Number(localStorage.getItem("exp")) || 0;
+
+  let level = Number(localStorage.getItem("level")) || 1;
+
+
+  function gainExp() {
+    exp += 10;
+
+    if (exp >= 100) {
+      level++;
+      exp -= 100;
+      alert("レベルアップ！！\nおめでとう！LV." + level + "になったよ！");
     }
-  ];
+
+    document.getElementById("status").textContent =
+      "Lv." + level + "/EXP : " + exp;
+    saveStatus();
+  }
+
+  function showWrittenQuestion(){
+    const quiz = writtenQuestions[currentWrittenQuestion];
+
+    document.getElementById("question").textContent = quiz.question;
+    document.getElementById("textAnswer").value = "";
+    document.getElementById("result").textContent = "";
+    document.getElementById("choices").innerHTML = "";
+  }
+
+  function startWrittenQuiz() {
+    currentWrittenQuestion = 0;
+    writtenScore = 0;
+    wrongWrittenQuestions = [];
+    document.getElementById("answerButton").onclick = checkTextAnswer;
+    showWrittenQuestion();
+  }
+
+  function startReviewQuiz() {
+    if (wrongWrittenQuestions.length === 0) {
+      alert("復習する問題はありません！");
+      return;
+    }
+
+    currentWrittenQuestion = 0;
+
+    document.getElementById("answerButton").onclick = checkReviewAnswer;
+
+    showReviewQuestion();
+  }
+
+  function showReviewQuestion() {
+    const quiz = wrongWrittenQuestions[currentWrittenQuestion];
+
+    document.getElementById("question").textContent =
+      "【復習】" + quiz.question;
+
+    document.getElementById("textAnswer").value = "";
+    document.getElementById("result").textContent = "";
+    document.getElementById("choices").innerHTML = "";
+  }
+
+  function checkReviewAnswer() {
+    const userAnswer =
+      document.getElementById("textAnswer").value.trim();
+
+    const correctAnswer =
+      wrongWrittenQuestions[currentWrittenQuestion].answer;
+
+    if (userAnswer === correctAnswer) {
+      alert("正解！よく覚えていたね！");
+    } else {
+      alert("不正解！正解は「" + correctAnswer + "」だよ！");
+  }
+
+    currentWrittenQuestion++;
+
+    if (currentWrittenQuestion < wrongWrittenQuestions.length) {
+      showReviewQuestion();
+    } else {
+      document.getElementById("question").textContent =
+        "復習終了！！";
+
+      document.getElementById("textAnswer").value = "";
+
+      document.getElementById("result").textContent =
+        "復習おつかれさま！！";
+
+      document.getElementById("answerButton").onclick = checkTextAnswer;
+    }
+  }
+
+  function checkTextAnswer(){
+    const userAnswer =
+      document.getElementById("textAnswer").value.trim();
+
+    const correctAnswer = writtenQuestions[currentWrittenQuestion].answer;
+
+    if (userAnswer === correctAnswer) {
+      alert("正解！！");
+      writtenScore++;
+      gainExp();
+    } else {
+      alert("不正解！");
+      wrongWrittenQuestions.push(
+        writtenQuestions[currentWrittenQuestion]
+      );
+    }
+
+    currentWrittenQuestion++;
+
+    if (currentWrittenQuestion < writtenQuestions.length) {
+      showWrittenQuestion();
+    } else {
+      document.getElementById("question").textContent = 
+        "記述式クイズ終了！！";
+
+      document.getElementById("textAnswer").value = "";
+
+      document.getElementById("result").textContent = "全問終了！おつかれさま！！" +
+        writtenQuestions.length + "問中" + writtenScore + "問正解！";
+    }
+  }
+
+    let writtenQuestions = [];
+
+
+
+    let questions = [];
+
+
 
   let currentQuestion = 0;
 
@@ -81,6 +250,7 @@
       document.getElementById("result").textContent = "正解！";
 
       score++;
+      gainExp();
 
       document.getElementById("score").textContent = score + "問正解！";
 
@@ -112,6 +282,36 @@
     }
   }
 }
+
+async function loadQuestionData() {
+  try {
+    const response = await fetch("questions.json");
+
+    if (!response.ok) {
+      throw new Error("問題ファイルを読み込めませんでした");
+    }
+
+    const data = await response.json();
+
+    writtenQuestions = data.writtenQuestions;
+    questions = data.questions;
+
+    console.log("問題データの読み込み成功！");
+  } catch (error) {
+    console.error("読み込みエラー：", error);
+    alert("問題データを読み込めなかったよ。");
+  }
+}
+
+loadQuestionData();
+
+function saveStatus() {
+  localStorage.setItem("exp",exp);
+  localStorage.setItem("level",level);
+}
+
+document.getElementById("status").textContent =
+  "Lv." + level + "/EXP:" + exp
 
  </script>
 
